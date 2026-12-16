@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#34253f"/><stop offset=".55" stop-color="#ee6342"/><stop offset="1" stop-color="#ffbd68"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fffcd0"/><stop offset="1" stop-color="#ffae4d"/>
+    </linearGradient>
+    <clipPath id="edge"><rect x="10" y="10" width="236" height="236" rx="57"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#sky)" d="M0 0h256v256H0z"/>
+    <circle cx="132" cy="129" r="71" fill="url(#sun)"/>
+    <path fill="#a8403d" d="M0 134q58-9 133 28t123-22v125H0"/>
+    <path fill="#45263a" d="M0 176C112 200 130 122 256 135V260H0"/>
+    <path fill="#201c2a" d="M0 153C72 141 171 226 256 175V260H0"/>
+    <path fill="#ffdea2" d="M58 49q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10m134-12q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
+  </g>
+</svg>

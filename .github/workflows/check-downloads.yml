@@ -55,6 +55,9 @@ jobs:
             sudo apt-get install -y ./downloads/*.deb
             app=/usr/bin/emberlight
           else
+            # AppImages use the host graphics stack. A headless runner lacks
+            # the EGL, font and windowing libraries a desktop usually supplies.
+            sudo apt-get install -y libegl1 libgl1 libgbm1 libx11-xcb1 libwayland-client0 libfontconfig1 libfribidi0 libharfbuzz0b
             chmod +x downloads/*.AppImage
             app=$(realpath downloads/*.AppImage)
             # Hosted runners may not allow FUSE mounts.

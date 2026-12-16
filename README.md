@@ -2,13 +2,27 @@
 
 Warm and dim your screen from the menu bar or system tray. Pick a preset, drag the sliders, or set a daily fade for the hours you work late. Emberlight runs locally without an account or location access.
 
-[Download v0.1.1](https://github.com/ALonghi/emberlight/releases/tag/v0.1.1) · [Installation](#installation) · [Display support](#display-support) · [Build from source](#build-from-source)
+[Download v0.2.0](https://github.com/ALonghi/emberlight/releases/tag/v0.2.0) · [Quick controls](#quick-controls) · [Installation](#installation) · [Display support](#display-support) · [Build from source](#build-from-source)
 
 <p>
   <img src="docs/screenshots/evening.png" width="32%" alt="Evening preset at 3200 K and 85% brightness">
   <img src="docs/screenshots/night.png" width="32%" alt="Night preset with the sun lower in the sky, at 1600 K and 60% brightness">
   <img src="docs/screenshots/schedule.png" width="32%" alt="Daily schedule from 20:00 to 07:00 with a 30-minute fade">
 </p>
+
+## Quick controls
+
+<img src="docs/screenshots/quick.png" width="350" alt="Emberlight quick controls showing the Evening preset, warmth and brightness sliders, pause and pin buttons">
+
+The dropdown and floating widget come with Emberlight. You only need the installer for your computer.
+
+- **Mac** — Click the Emberlight icon in the menu bar. Right-click for the full tray menu.
+- **Windows** — Click the Emberlight icon in the notification area. Check the hidden icons if needed. Right-click for the full tray menu.
+- **Linux** — Choose **Quick controls** from the tray menu. You can also bind `emberlight --quick` to a keyboard shortcut. For the AppImage, use its executable path followed by `--quick`.
+
+On any desktop, click the panel icon beside **Preferences** in the main window. Pick a preset, move either slider, or pause the filter for 15 minutes. Both windows share the same settings.
+
+**To keep the widget on screen**, click the pin and drag the landscape to move it. Without the pin, clicking outside dismisses the dropdown. Press **Esc** or click **×** to hide it. The diagonal arrow opens the full app. The widget runs inside Emberlight and doesn’t appear in an OS widget gallery.
 
 ## Installation
 
@@ -23,20 +37,20 @@ Choose your computer below. These preview builds come directly from GitHub. You 
 | Ubuntu 24.04 or compatible x86-64 systems | [DEB][deb] | Open with your software installer or run the APT command below. |
 | Fedora and compatible x86-64 systems | [RPM][rpm] | Open with your software installer or run the DNF command below. |
 
-[arm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-macOS-arm64.dmg
-[intel]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-macOS-x64.dmg
-[win]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-Windows-x64-Setup.exe
-[appimage]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-Linux-x86_64.AppImage
-[deb]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight_0.1.1_amd64.deb
-[rpm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-1.x86_64.rpm
+[arm]: https://github.com/ALonghi/emberlight/releases/download/v0.2.0/Emberlight-0.2.0-macOS-arm64.dmg
+[intel]: https://github.com/ALonghi/emberlight/releases/download/v0.2.0/Emberlight-0.2.0-macOS-x64.dmg
+[win]: https://github.com/ALonghi/emberlight/releases/download/v0.2.0/Emberlight-0.2.0-Windows-x64-Setup.exe
+[appimage]: https://github.com/ALonghi/emberlight/releases/download/v0.2.0/Emberlight-0.2.0-Linux-x86_64.AppImage
+[deb]: https://github.com/ALonghi/emberlight/releases/download/v0.2.0/Emberlight_0.2.0_amd64.deb
+[rpm]: https://github.com/ALonghi/emberlight/releases/download/v0.2.0/Emberlight-0.2.0-1.x86_64.rpm
 
-Compare your download with the [SHA-256 checksums](https://github.com/ALonghi/emberlight/releases/download/v0.1.1/SHA256SUMS.txt) before installing. A match confirms you have the published file. If the values differ, discard the file.
+Compare your download with the [SHA-256 checksums](https://github.com/ALonghi/emberlight/releases/download/v0.2.0/SHA256SUMS.txt) before installing. A match confirms you have the published file. If the values differ, discard the file.
 
 ### Opening Emberlight on a Mac
 
-Check **Apple menu > About This Mac** for your chip. If you tried 0.1.0, replace the old copy in Applications with 0.1.1, eject the disk image, and open Emberlight from Applications.
+Check **Apple menu > About This Mac** for your chip. Drag Emberlight to Applications, eject the disk image, and open Emberlight from Applications.
 
-The 0.1.1 preview uses [ad hoc signing](https://v2.tauri.app/distribute/sign/macos/). Apple has not verified the publisher or notarized the app. You do not need an Apple Developer account to install it.
+The 0.2.0 preview uses [ad hoc signing](https://v2.tauri.app/distribute/sign/macos/). Apple has not verified the publisher or notarized the app. You do not need an Apple Developer account to install it.
 
 If the first launch shows **“Emberlight.app” Not Opened** and says Apple could not verify the app is free of malware, follow [Apple’s instructions](https://support.apple.com/en-us/102445) only if you trust the source and the download matches the checksum.
 
@@ -47,15 +61,15 @@ If the first launch shows **“Emberlight.app” Not Opened** and says Apple cou
 
 If **Open Anyway** is missing, try opening Emberlight from Applications once more, then return to Privacy & Security. Your administrator may restrict this option on a managed Mac.
 
-**If the alert says the app is damaged or will harm your Mac, stop.** Discard that copy. If a fresh download of 0.1.1 still gives that warning, [report it](https://github.com/ALonghi/emberlight/issues/new) with your Mac chip, macOS version, and DMG filename.
+**If the alert says the app is damaged or will harm your Mac, stop.** Discard that copy. If a fresh download of 0.2.0 still gives that warning, [report it](https://github.com/ALonghi/emberlight/issues/new) with your Mac chip, macOS version, and DMG filename.
 
 To check the DMG in Terminal, run the matching command from your Downloads folder and compare the result with the checksum file above.
 
 ```sh
 # Apple silicon
-shasum -a 256 Emberlight-0.1.1-macOS-arm64.dmg
+shasum -a 256 Emberlight-0.2.0-macOS-arm64.dmg
 # Intel
-shasum -a 256 Emberlight-0.1.1-macOS-x64.dmg
+shasum -a 256 Emberlight-0.2.0-macOS-x64.dmg
 ```
 
 ### Installing on Windows
@@ -65,7 +79,7 @@ The x64 installer and app are unsigned. [Microsoft Defender SmartScreen](https:/
 To verify the installer, open PowerShell in your download folder and compare the hash with the checksum file above.
 
 ```powershell
-Get-FileHash .\Emberlight-0.1.1-Windows-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\Emberlight-0.2.0-Windows-x64-Setup.exe -Algorithm SHA256
 ```
 
 If you trust the download and your device allows installation, run the EXE. The installer may need Internet access to install the [WebView2 runtime](https://v2.tauri.app/distribute/windows-installer/). Open Emberlight from the Start menu.
@@ -77,8 +91,8 @@ Run the commands for your chosen package in the download directory. To verify on
 **AppImage**
 
 ```sh
-chmod +x Emberlight-0.1.1-Linux-x86_64.AppImage
-./Emberlight-0.1.1-Linux-x86_64.AppImage
+chmod +x Emberlight-0.2.0-Linux-x86_64.AppImage
+./Emberlight-0.2.0-Linux-x86_64.AppImage
 ```
 
 The AppImage uses your desktop’s graphics libraries. If it reports a missing library such as `libEGL.so.1` on Ubuntu 24.04, use the DEB or install the following desktop dependencies.
@@ -87,18 +101,18 @@ The AppImage uses your desktop’s graphics libraries. If it reports a missing l
 sudo apt install libegl1 libgl1 libgbm1 libx11-xcb1 libwayland-client0 libfontconfig1 libfribidi0 libharfbuzz0b
 ```
 
-If the AppImage cannot mount because [FUSE is unavailable](https://docs.appimage.org/user-guide/troubleshooting/fuse.html), try `./Emberlight-0.1.1-Linux-x86_64.AppImage --appimage-extract-and-run` or use the native package below.
+If the AppImage cannot mount because [FUSE is unavailable](https://docs.appimage.org/user-guide/troubleshooting/fuse.html), try `./Emberlight-0.2.0-Linux-x86_64.AppImage --appimage-extract-and-run` or use the native package below.
 
 **DEB**
 
 ```sh
-sudo apt install ./Emberlight_0.1.1_amd64.deb
+sudo apt install ./Emberlight_0.2.0_amd64.deb
 ```
 
 **RPM**
 
 ```sh
-sudo dnf install ./Emberlight-0.1.1-1.x86_64.rpm
+sudo dnf install ./Emberlight-0.2.0-1.x86_64.rpm
 ```
 
 The Linux builds use Ubuntu 24.04 as their build environment. Older systems may lack the required libraries. The DEB and RPM are local packages without a repository signature. Check the download before installing. If the tray icon is missing, check that your desktop supports AppIndicator icons. See [display support](#display-support) for Wayland requirements.
@@ -130,7 +144,7 @@ Wayland sessions without either supported protocol, including typical GNOME and 
 
 The [desktop builds](.github/workflows/desktop.yml) run the Rust and TypeScript tests on all four targets. On macOS, each build verifies the app signature inside the disk image and on a copied app, then checks startup.
 
-The [installer checks](.github/workflows/check-downloads.yml) download the Windows EXE, Ubuntu DEB and Linux AppImage from GitHub Releases and check their SHA-256 hashes. Windows tests cover installation, opening the main window with WebView2 and uninstalling. Ubuntu tests switch the filter on and off under X11 and check that the original display values return. See the [0.1.1 installer results](https://github.com/ALonghi/emberlight/actions/runs/49832084350). The 0.1.1 RPM also passed a separate install and window launch test in Fedora 44.
+The [installer checks](.github/workflows/check-downloads.yml) download the Windows EXE, Ubuntu DEB and Linux AppImage from GitHub Releases and check their SHA-256 hashes. Windows tests cover installation, opening the main window with WebView2 and uninstalling. Ubuntu tests switch on the filter under X11, choose Night in Quick controls, and check that turning the filter off in the main window restores the original display values. See the [installer results](https://github.com/ALonghi/emberlight/actions/workflows/check-downloads.yml).
 
 These automated checks use virtual desktops. They cannot reproduce every browser warning, organization policy or physical display.
 

@@ -16,6 +16,7 @@ pub fn open() -> Result<Box<dyn Display>> {
         let resources = connection
             .randr_get_screen_resources_current(screen.root)?
             .reply()?;
+        // Mirrored outputs share a controller. Capture and restore each ramp once.
         for crtc in resources.crtcs {
             let info = connection
                 .randr_get_crtc_info(crtc, resources.config_timestamp)?

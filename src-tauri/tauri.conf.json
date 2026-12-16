@@ -12,7 +12,7 @@
   "app": {
     "windows": [{
       "title": "Emberlight",
-      "width": 430, "height": 634, "minWidth": 360, "minHeight": 490,
+      "width": 430, "height": 590, "minWidth": 360, "minHeight": 490,
       "center": true, "visible": false, "maximizable": false,
       "backgroundColor": "#19191c"
     }],

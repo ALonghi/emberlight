@@ -110,6 +110,7 @@ pub fn open() -> Result<Box<dyn Display>> {
         return Err("No Wayland outputs found.".into());
     }
     s.ready = true;
+    // Prefer the compositor matrix so HDR-capable outputs do not need a gamma LUT.
     if s.ctm.is_none() {
         let manager = s.manager.as_ref().ok_or("This Wayland session lacks gamma control. Use Hyprland, a compatible wlroots compositor or X11.")?;
         for (_, output) in &s.outputs {
@@ -135,6 +136,8 @@ impl Display for Session {
             ctm.commit();
         } else {
             for (control, size) in &self.1.tables {
+                // The protocol consumes a seekable descriptor with three contiguous
+                // native-endian u16 channels. An anonymous file needs no cleanup path.
                 let mut file = tempfile::tempfile()?;
                 let mut bytes = Vec::with_capacity(*size as usize * 6);
                 for gain in gains {

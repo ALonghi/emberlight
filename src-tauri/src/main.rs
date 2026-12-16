@@ -27,6 +27,8 @@ fn read_settings(state: tauri::State<State>) -> (Settings, Option<String>) {
 fn update(settings: Settings, state: tauri::State<State>) -> Result<(), String> {
     settings.validate()?;
     let mut previous = state.settings.lock().unwrap();
+    // Replace only complete files so a crash during a slider drag cannot
+    // leave a half-written preference document for the next launch.
     let tmp = state.path.with_extension("tmp");
     let bytes = serde_json::to_vec_pretty(&settings).map_err(|e| e.to_string())?;
     fs::write(&tmp, bytes)
@@ -143,7 +145,12 @@ fn main() {
                 .build(app)?;
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-            let worker = Engine::start(app.handle().clone(), settings);
+            let handle = app.handle().clone();
+            let worker = Engine::start(settings, move |error| {
+                // Keep the error for a window that opens after a hidden login.
+                *handle.state::<State>().error.lock().unwrap() = error.clone();
+                let _ = handle.emit("display-error", error);
+            });
             *app.state::<State>().worker.lock().unwrap() = Some(worker);
             if !std::env::args().any(|arg| arg == "--hidden") {
                 show(app.handle());

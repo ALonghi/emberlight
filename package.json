@@ -1,11 +1,13 @@
 {
+  "name": "emberlight",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "node --experimental-strip-types --test tests/model.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

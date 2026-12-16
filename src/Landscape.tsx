@@ -1,5 +1,6 @@
+import { memo } from 'react'
 // An original cut-paper landscape. The sun follows the temperature slider.
-export default function Landscape({
+function Landscape({
   kelvin,
   brightness,
 }: {
@@ -7,7 +8,7 @@ export default function Landscape({
   brightness: number
 }) {
   const day = (kelvin - 500) / 6000
-  const altitude = 97 - day * 57
+  const altitude = 94 - day * 56
   const mix = (night: number[], daylight: number[]) =>
     'rgb(' +
     night.map((v, i) => Math.round(v + (daylight[i] - v) * day)).join(',') +
@@ -39,7 +40,8 @@ export default function Landscape({
           <stop offset="1" stopColor={peak} />
         </linearGradient>
         <linearGradient id="shade">
-          <stop stopColor="#221724" stopOpacity=".85" />
+          <stop stopColor="#201622" stopOpacity=".94" />
+          <stop offset=".32" stopColor="#25182a" stopOpacity=".45" />
           <stop offset=".64" stopColor="#281827" stopOpacity="0" />
         </linearGradient>
         <path
@@ -65,13 +67,11 @@ export default function Landscape({
         <path d="M208 56l21-2 6-2 8 1 6-1 14 3 9 1zm100-16 21-2 8-3 10 1 14 3 23 1zM126 31l28-3 18 1 14 2z" />
       </g>
       <path
-        fill={peak}
-        opacity=".45"
+        fill={mix([132, 48, 57], [93, 124, 154])}
         d="M0 72l55-17 35 8 29-8 39 11 27-3 17 6 23-8 10 4 6-1 32 17 25 7 16-11 16-5 22-12 9 2 35-13v60H0z"
       />
       <path
-        fill="#653749"
-        opacity=".62"
+        fill={mix([97, 36, 54], [81, 85, 114])}
         d="M0 75l37-11 33 9 55-6 19 9 12 2 16 7 42-11 14 4 10 1 29 12 14 4h25l12-6 16-4 28-13 6 1 28-10v40H0z"
       />
       <path fill="url(#water)" d="M0 98h396v46H0z" />
@@ -119,3 +119,6 @@ export default function Landscape({
     </svg>
   )
 }
+
+// Clock ticks should leave the SVG tree alone while its two inputs are stable.
+export default memo(Landscape)

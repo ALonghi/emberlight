@@ -13,7 +13,7 @@ struct Screen(Matrix);
 
 pub fn open() -> Result<Box<dyn Display>> {
     let mut original = [[0.; 5]; 5];
-    // All Magnification calls run on the same worker thread. The matrices
+    // SAFETY: All Magnification calls run on the same worker thread. The matrices
     // are contiguous arrays of 25 floats as required by MAGCOLOREFFECT.
     unsafe {
         if MagInitialize() == 0 {
@@ -30,12 +30,15 @@ pub fn open() -> Result<Box<dyn Display>> {
 
 impl Display for Screen {
     fn apply(&mut self, gains: Gains) -> Result<()> {
+        // Scale the saved output columns, preserving the user's existing
+        // color transform. Reusing the last frame would compound the dimming.
         let mut matrix = self.0;
         for row in &mut matrix {
             for (value, gain) in row.iter_mut().zip(gains) {
                 *value *= gain as f32;
             }
         }
+        // SAFETY: The initialized matrix stays live throughout the synchronous call.
         if unsafe { MagSetFullscreenColorEffect(&matrix) } == 0 {
             return Err(std::io::Error::last_os_error().into());
         }
@@ -44,6 +47,7 @@ impl Display for Screen {
 }
 impl Drop for Screen {
     fn drop(&mut self) {
+        // SAFETY: Restore while the saved matrix and API session are still live.
         unsafe {
             MagSetFullscreenColorEffect(&self.0);
             MagUninitialize();

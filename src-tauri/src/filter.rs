@@ -47,24 +47,35 @@ impl Settings {
         Ok(())
     }
 
-    // Evaluate against local wall time on every tick, including after sleep and DST changes.
+    // Use wall time for the repeat interval and Unix time for snoozes. A DST
+    // change can move a daily start, but a 15-minute pause must last 15 minutes.
     pub fn gains(&self, minute: f64, now: i64) -> Gains {
         if !self.enabled || self.pause_until > now {
             return CLEAR;
         }
-        let mut blend = 1.0;
-        if self.scheduled {
-            let duration = (self.end as f64 - self.start as f64).rem_euclid(1440.0);
-            let elapsed = (minute - self.start as f64).rem_euclid(1440.0);
-            if elapsed >= duration {
-                return CLEAR;
-            }
-            let ramp = (self.fade as f64).min(duration / 2.0);
-            if ramp > 0.0 {
-                blend = (elapsed.min(duration - elapsed) / ramp).min(1.0);
-            }
+        let blend = self.strength(minute);
+        let brightness = f64::from(self.brightness) / 100.0;
+        white_point(self.kelvin).map(|c| 1.0 + blend * (c * brightness - 1.0))
+    }
+
+    fn strength(&self, minute: f64) -> f64 {
+        if !self.scheduled {
+            return 1.0;
         }
-        white_point(self.kelvin).map(|c| 1.0 + blend * (c * self.brightness as f64 / 100.0 - 1.0))
+        // Measuring from the start on a 24-hour circle handles midnight
+        // without a second set of comparisons for overnight schedules.
+        let elapsed = |time: f64| (time - f64::from(self.start)).rem_euclid(1440.0);
+        let duration = elapsed(f64::from(self.end));
+        let position = elapsed(minute);
+        if position >= duration {
+            return 0.0;
+        }
+        if self.fade == 0 {
+            return 1.0;
+        }
+        // Short windows should still reach the selected color at their midpoint.
+        let ramp = f64::from(self.fade).min(duration / 2.0);
+        (position.min(duration - position) / ramp).min(1.0)
     }
 }
 
@@ -81,10 +92,9 @@ fn white_point(k: u16) -> Gains {
         (6000, 0.97, 0.94),
         (6500, 1., 1.),
     ];
-    for pair in STOPS.windows(2) {
-        let [(a, g, b), (z, h, c)] = [pair[0], pair[1]];
+    for &[(a, g, b), (z, h, c)] in STOPS.array_windows::<2>() {
         if k <= z {
-            let t = f64::from(k - a) / f64::from(z - a);
+            let t = f64::from(k.saturating_sub(a)) / f64::from(z - a);
             return [1., g + t * (h - g), b + t * (c - b)];
         }
     }

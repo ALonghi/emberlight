@@ -26,6 +26,7 @@ struct Screens(Vec<Screen>);
 pub fn open() -> Result<Box<dyn Display>> {
     let mut ids = [0; 64];
     let mut count = 0;
+    // SAFETY: ids holds exactly the advertised capacity and count is writable.
     if unsafe { CGGetActiveDisplayList(ids.len() as u32, ids.as_mut_ptr(), &mut count) } != 0
         || count == 0
     {
@@ -33,6 +34,7 @@ pub fn open() -> Result<Box<dyn Display>> {
     }
     let mut screens = Vec::new();
     for &id in &ids[..count as usize] {
+        // SAFETY: The ID came from the active display list above.
         let n = unsafe { CGDisplayGammaTableCapacity(id) };
         if n < 2 {
             return Err("This screen has no writable color table.".into());
@@ -40,7 +42,7 @@ pub fn open() -> Result<Box<dyn Display>> {
         let mut table = std::array::from_fn(|_| vec![0.; n as usize]);
         let [r, g, b] = &mut table;
         let mut len = 0;
-        // CoreGraphics writes at most n samples into each allocated channel.
+        // SAFETY: CoreGraphics writes at most n samples into each allocated channel.
         if unsafe {
             CGGetDisplayTransferByTable(
                 id,
@@ -65,6 +67,7 @@ pub fn open() -> Result<Box<dyn Display>> {
 
 impl Screen {
     fn write(&self, [r, g, b]: &[Vec<f32>; 3]) -> Result<()> {
+        // SAFETY: All three channels have the same length and live through the call.
         if unsafe {
             CGSetDisplayTransferByTable(self.0, r.len() as u32, r.as_ptr(), g.as_ptr(), b.as_ptr())
         } != 0

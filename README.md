@@ -16,9 +16,9 @@ Choose your computer below. These preview builds come directly from GitHub. You 
 
 | Computer | Download | Installation |
 | --- | --- | --- |
-| Mac with Apple silicon (M series) | [Apple silicon DMG][arm] | Open the disk image and drag Emberlight to Applications. |
-| Mac with an Intel processor | [Intel DMG][intel] | Open the disk image and drag Emberlight to Applications. |
-| Windows 10 or 11, Intel or AMD x64 | [Setup EXE][win] | Run the installer. It may download [WebView2](https://v2.tauri.app/distribute/windows-installer/) if needed. |
+| Mac with Apple silicon (M series) | [Apple silicon DMG][arm] | Drag Emberlight to Applications, then follow the [first-launch steps](#opening-emberlight-on-a-mac). |
+| Mac with an Intel processor | [Intel DMG][intel] | Drag Emberlight to Applications, then follow the [first-launch steps](#opening-emberlight-on-a-mac). |
+| Windows 10 or 11, Intel or AMD x64 | [Setup EXE][win] | Check the [Windows requirements](#installing-on-windows), then run the installer. |
 | Linux x86-64, portable | [AppImage][appimage] | Make the file executable, then double-click it. |
 | Ubuntu 24.04 or compatible x86-64 systems | [DEB][deb] | Open with your software installer or run the APT command below. |
 | Fedora and compatible x86-64 systems | [RPM][rpm] | Open with your software installer or run the DNF command below. |
@@ -30,12 +30,49 @@ Choose your computer below. These preview builds come directly from GitHub. You 
 [deb]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight_0.1.1_amd64.deb
 [rpm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-1.x86_64.rpm
 
-The Windows installer is unsigned. You can check any download against the [SHA-256 checksums](https://github.com/ALonghi/emberlight/releases/download/v0.1.1/SHA256SUMS.txt).
+Compare your download with the [SHA-256 checksums](https://github.com/ALonghi/emberlight/releases/download/v0.1.1/SHA256SUMS.txt) before installing. A match confirms you have the published file. If the values differ, discard the file.
 
-<details>
-<summary>Linux terminal commands</summary>
+### Opening Emberlight on a Mac
 
-Run the commands for your chosen package in the download directory.
+Check **Apple menu > About This Mac** for your chip. If you tried 0.1.0, replace the old copy in Applications with 0.1.1, eject the disk image, and open Emberlight from Applications.
+
+The 0.1.1 preview uses [ad hoc signing](https://v2.tauri.app/distribute/sign/macos/). Apple has not verified the publisher or notarized the app. You do not need an Apple Developer account to install it.
+
+If the first launch shows **“Emberlight.app” Not Opened** and says Apple could not verify the app is free of malware, follow [Apple’s instructions](https://support.apple.com/en-us/102445) only if you trust the source and the download matches the checksum.
+
+1. Click **Done** in the alert.
+2. Open **System Settings > Privacy & Security** and scroll to **Security**.
+3. Find the message about Emberlight and click **Open Anyway**.
+4. Authenticate if prompted, then click **Open**. macOS remembers this exception for the app.
+
+If **Open Anyway** is missing, try opening Emberlight from Applications once more, then return to Privacy & Security. Your administrator may restrict this option on a managed Mac.
+
+**If the alert says the app is damaged or will harm your Mac, stop.** Discard that copy. If a fresh download of 0.1.1 still gives that warning, [report it](https://github.com/ALonghi/emberlight/issues/new) with your Mac chip, macOS version, and DMG filename.
+
+To check the DMG in Terminal, run the matching command from your Downloads folder and compare the result with the checksum file above.
+
+```sh
+# Apple silicon
+shasum -a 256 Emberlight-0.1.1-macOS-arm64.dmg
+# Intel
+shasum -a 256 Emberlight-0.1.1-macOS-x64.dmg
+```
+
+### Installing on Windows
+
+The x64 installer and app are unsigned. [Microsoft Defender SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) may show an unrecognized app or unknown publisher warning. Smart App Control and managed device policies may block installation. Leave those protections enabled.
+
+To verify the installer, open PowerShell in your download folder and compare the hash with the checksum file above.
+
+```powershell
+Get-FileHash .\Emberlight-0.1.1-Windows-x64-Setup.exe -Algorithm SHA256
+```
+
+If you trust the download and your device allows installation, run the EXE. The installer may need Internet access to install the [WebView2 runtime](https://v2.tauri.app/distribute/windows-installer/). Open Emberlight from the Start menu.
+
+### Installing on Linux
+
+Run the commands for your chosen package in the download directory. To verify one file, download `SHA256SUMS.txt` into the same directory, run `sha256sum --check --ignore-missing SHA256SUMS.txt` and look for `OK` next to your filename.
 
 **AppImage**
 
@@ -43,6 +80,14 @@ Run the commands for your chosen package in the download directory.
 chmod +x Emberlight-0.1.1-Linux-x86_64.AppImage
 ./Emberlight-0.1.1-Linux-x86_64.AppImage
 ```
+
+The AppImage uses your desktop’s graphics libraries. If it reports a missing library such as `libEGL.so.1` on Ubuntu 24.04, use the DEB or install the following desktop dependencies.
+
+```sh
+sudo apt install libegl1 libgl1 libgbm1 libx11-xcb1 libwayland-client0 libfontconfig1 libfribidi0 libharfbuzz0b
+```
+
+If the AppImage cannot mount because [FUSE is unavailable](https://docs.appimage.org/user-guide/troubleshooting/fuse.html), try `./Emberlight-0.1.1-Linux-x86_64.AppImage --appimage-extract-and-run` or use the native package below.
 
 **DEB**
 
@@ -56,27 +101,7 @@ sudo apt install ./Emberlight_0.1.1_amd64.deb
 sudo dnf install ./Emberlight-0.1.1-1.x86_64.rpm
 ```
 
-The Linux builds use Ubuntu 24.04 as their build environment. Older systems may lack the required libraries. The AppImage may require FUSE. If you use a tray extension, make sure it can show AppIndicator icons.
-
-</details>
-
-### Opening Emberlight on a Mac
-
-Check **Apple menu > About This Mac** for your chip. If you tried 0.1.0, replace the old copy in Applications with 0.1.1, eject the disk image, and open Emberlight from Applications.
-
-The 0.1.1 preview uses [ad hoc signing](https://v2.tauri.app/distribute/sign/macos/). It seals the app contents, but Apple has not verified the publisher or notarized the app.
-
-- **“Damaged”** — discard that copy. Download a fresh DMG from this release. If the alert persists, stop and [report it](https://github.com/ALonghi/emberlight/issues/new) with your Mac chip, macOS version, and the DMG filename.
-- **“Developer cannot be verified”** — if you trust the source and have checked the download, see [Apple’s guidance for opening an unnotarized app](https://support.apple.com/en-us/102445).
-
-To check the DMG in Terminal, run the matching command from your Downloads folder and compare the result with the checksum file above.
-
-```sh
-# Apple silicon
-shasum -a 256 Emberlight-0.1.1-macOS-arm64.dmg
-# Intel
-shasum -a 256 Emberlight-0.1.1-macOS-x64.dmg
-```
+The Linux builds use Ubuntu 24.04 as their build environment. Older systems may lack the required libraries. The DEB and RPM are local packages without a repository signature. Check the download before installing. If the tray icon is missing, check that your desktop supports AppIndicator icons. See [display support](#display-support) for Wayland requirements.
 
 ## First evening
 
@@ -101,7 +126,15 @@ Emberlight applies one setting to all active displays, including built-in laptop
 
 Wayland sessions without either supported protocol, including typical GNOME and KDE Wayland setups, cannot use this release. HDR, virtual displays, and some external adapters may also reject changes. If the app reports a conflict, close other filters such as hyprsunset or gammastep and choose **Retry**. After changing monitors, toggle the filter off and on to refresh the display list.
 
-The desktop builds run automated tests on all four CPU and OS targets. The packaged Linux app was exercised on virtual X11 and Wayland desktops. For each Mac disk image, the build checks the signature on the mounted app and on an installed copy, then tests startup. These checks do not reproduce a browser download on your Mac. Physical displays and the Windows app still need hands-on testing.
+## Release checks
+
+The [desktop builds](.github/workflows/desktop.yml) run the Rust and TypeScript tests on all four targets. On macOS, each build verifies the app signature inside the disk image and on a copied app, then checks startup.
+
+The [installer checks](.github/workflows/check-downloads.yml) download the Windows EXE, Ubuntu DEB and Linux AppImage from GitHub Releases and check their SHA-256 hashes. Windows tests cover installation, opening the main window with WebView2 and uninstalling. Ubuntu tests switch the filter on and off under X11 and check that the original display values return. See the [0.1.1 installer results](https://github.com/ALonghi/emberlight/actions/runs/49832084350). The 0.1.1 RPM also passed a separate install and window launch test in Fedora 44.
+
+These automated checks use virtual desktops. They cannot reproduce every browser warning, organization policy or physical display.
+
+For maintainers, publishing a [notarized Mac app outside the App Store](https://v2.tauri.app/distribute/sign/macos/) requires Apple Developer Program membership, a Developer ID Application certificate and notarization credentials. The current build uses an ad hoc signature instead.
 
 ## Build from source
 

@@ -2,7 +2,7 @@
 
 Warm and dim your screen from the menu bar or system tray. Pick a preset, drag the sliders, or set a daily fade for the hours you work late. Emberlight runs locally without an account or location access.
 
-[Download v0.1.0](https://github.com/ALonghi/emberlight/releases/tag/v0.1.0) · [Installation](#installation) · [Display support](#display-support) · [Build from source](#build-from-source)
+[Download v0.1.1](https://github.com/ALonghi/emberlight/releases/tag/v0.1.1) · [Installation](#installation) · [Display support](#display-support) · [Build from source](#build-from-source)
 
 <p>
   <img src="docs/screenshots/evening.png" width="32%" alt="Evening preset at 3200 K and 85% brightness">
@@ -23,14 +23,14 @@ Choose your computer below. These preview builds come directly from GitHub. You 
 | Ubuntu 24.04 or compatible x86-64 systems | [DEB][deb] | Open with your software installer or run the APT command below. |
 | Fedora and compatible x86-64 systems | [RPM][rpm] | Open with your software installer or run the DNF command below. |
 
-[arm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.0/Emberlight-0.1.0-macOS-arm64.dmg
-[intel]: https://github.com/ALonghi/emberlight/releases/download/v0.1.0/Emberlight-0.1.0-macOS-x64.dmg
-[win]: https://github.com/ALonghi/emberlight/releases/download/v0.1.0/Emberlight-0.1.0-Windows-x64-Setup.exe
-[appimage]: https://github.com/ALonghi/emberlight/releases/download/v0.1.0/Emberlight-0.1.0-Linux-x86_64.AppImage
-[deb]: https://github.com/ALonghi/emberlight/releases/download/v0.1.0/Emberlight_0.1.0_amd64.deb
-[rpm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.0/Emberlight-0.1.0-1.x86_64.rpm
+[arm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-macOS-arm64.dmg
+[intel]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-macOS-x64.dmg
+[win]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-Windows-x64-Setup.exe
+[appimage]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-Linux-x86_64.AppImage
+[deb]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight_0.1.1_amd64.deb
+[rpm]: https://github.com/ALonghi/emberlight/releases/download/v0.1.1/Emberlight-0.1.1-1.x86_64.rpm
 
-On a Mac, check **Apple menu > About This Mac** for your chip. The Mac builds lack Developer ID signing and notarization, and the Windows installer is unsigned. Your system may warn or block installation. See [Apple’s guidance on downloaded apps](https://support.apple.com/en-us/102445). You can compare your download with the [SHA-256 checksums](https://github.com/ALonghi/emberlight/releases/download/v0.1.0/SHA256SUMS.txt).
+The Windows installer is unsigned. You can check any download against the [SHA-256 checksums](https://github.com/ALonghi/emberlight/releases/download/v0.1.1/SHA256SUMS.txt).
 
 <details>
 <summary>Linux terminal commands</summary>
@@ -40,25 +40,43 @@ Run the commands for your chosen package in the download directory.
 **AppImage**
 
 ```sh
-chmod +x Emberlight-0.1.0-Linux-x86_64.AppImage
-./Emberlight-0.1.0-Linux-x86_64.AppImage
+chmod +x Emberlight-0.1.1-Linux-x86_64.AppImage
+./Emberlight-0.1.1-Linux-x86_64.AppImage
 ```
 
 **DEB**
 
 ```sh
-sudo apt install ./Emberlight_0.1.0_amd64.deb
+sudo apt install ./Emberlight_0.1.1_amd64.deb
 ```
 
 **RPM**
 
 ```sh
-sudo dnf install ./Emberlight-0.1.0-1.x86_64.rpm
+sudo dnf install ./Emberlight-0.1.1-1.x86_64.rpm
 ```
 
 The Linux builds use Ubuntu 24.04 as their build environment. Older systems may lack the required libraries. The AppImage may require FUSE. If you use a tray extension, make sure it can show AppIndicator icons.
 
 </details>
+
+### Opening Emberlight on a Mac
+
+Check **Apple menu > About This Mac** for your chip. If you tried 0.1.0, replace the old copy in Applications with 0.1.1, eject the disk image, and open Emberlight from Applications.
+
+The 0.1.1 preview uses [ad hoc signing](https://v2.tauri.app/distribute/sign/macos/). It seals the app contents, but Apple has not verified the publisher or notarized the app.
+
+- **“Damaged”** — discard that copy. Download a fresh DMG from this release. If the alert persists, stop and [report it](https://github.com/ALonghi/emberlight/issues/new) with your Mac chip, macOS version, and the DMG filename.
+- **“Developer cannot be verified”** — if you trust the source and have checked the download, see [Apple’s guidance for opening an unnotarized app](https://support.apple.com/en-us/102445).
+
+To check the DMG in Terminal, run the matching command from your Downloads folder and compare the result with the checksum file above.
+
+```sh
+# Apple silicon
+shasum -a 256 Emberlight-0.1.1-macOS-arm64.dmg
+# Intel
+shasum -a 256 Emberlight-0.1.1-macOS-x64.dmg
+```
 
 ## First evening
 
@@ -83,7 +101,7 @@ Emberlight applies one setting to all active displays, including built-in laptop
 
 Wayland sessions without either supported protocol, including typical GNOME and KDE Wayland setups, cannot use this release. HDR, virtual displays, and some external adapters may also reject changes. If the app reports a conflict, close other filters such as hyprsunset or gammastep and choose **Retry**. After changing monitors, toggle the filter off and on to refresh the display list.
 
-The desktop builds run automated tests on all four CPU and OS targets. The packaged Linux app was exercised on virtual X11 and Wayland desktops. Physical monitors and the macOS and Windows apps still need hands-on testing.
+The desktop builds run automated tests on all four CPU and OS targets. The packaged Linux app was exercised on virtual X11 and Wayland desktops. For each Mac disk image, the build checks the signature on the mounted app and on an installed copy, then tests startup. These checks do not reproduce a browser download on your Mac. Physical displays and the Windows app still need hands-on testing.
 
 ## Build from source
 

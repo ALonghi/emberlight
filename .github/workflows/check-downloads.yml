@@ -1,0 +1,63 @@
+name: Check published installers
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        type: string
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            package: '*-Setup.exe'
+          - os: ubuntu-24.04
+            package: '*.deb'
+          - os: ubuntu-24.04
+            package: '*.AppImage'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and check the published package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          PATTERN: ${{ matrix.package }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$TAG" --pattern "$PATTERN" --pattern SHA256SUMS.txt -D downloads
+          cd downloads
+          sha256sum --check --ignore-missing SHA256SUMS.txt
+      - name: Install, launch and uninstall on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/scripts/check-windows.ps1 -Installer (Get-Item downloads/*.exe).FullName
+      - name: Install and exercise the display controls on Ubuntu
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool x11-xserver-utils dbus-x11
+          if compgen -G 'downloads/*.deb' >/dev/null; then
+            sudo apt-get install -y ./downloads/*.deb
+            app=/usr/bin/emberlight
+          else
+            chmod +x downloads/*.AppImage
+            app=$(realpath downloads/*.AppImage)
+            # Hosted runners may not allow FUSE mounts.
+            export APPIMAGE_EXTRACT_AND_RUN=1
+          fi
+          xvfb-run -a -s '-screen 0 1280x900x24 -noreset' dbus-run-session -- bash .github/scripts/check-linux.sh "$app"

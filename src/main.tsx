@@ -9,6 +9,10 @@ import {
 } from './model'
 import { desktop, usePreferences } from './usePreferences'
 import {
+  Pin,
+  X,
+  PanelsTopLeft,
+  ArrowUpRight,
   ArrowLeft,
   BookOpen,
   ChevronDown,
@@ -33,6 +37,16 @@ import Landscape from './Landscape'
 import icon from './icon.svg'
 import './style.css'
 
+import { getCurrentWindow } from '@tauri-apps/api/window'
+import { invoke } from '@tauri-apps/api/core'
+
+const compact = desktop
+  ? getCurrentWindow().label === 'quick'
+  : location.hash === '#quick'
+const hidePanel = () => {
+  if (desktop) void invoke('hide_panel')
+  else location.replace('/')
+}
 const presets = [
   ['Daylight', 6500, 100, Sun],
   ['Focus', 4800, 95, Sunrise],
@@ -69,6 +83,14 @@ function App() {
   const { prefs, error, warning, dispatch, login, autostart, quit } =
     usePreferences()
   const [page, go] = useState<'home' | 'schedule' | 'settings'>('home')
+  const [pinned, pin] = useState(false)
+  // Keep a pinned widget alive when focus moves to another app. A normal
+  // dropdown should dismiss without stealing the next click.
+  useEffect(() => {
+    if (!desktop || !compact || pinned) return
+    window.addEventListener('blur', hidePanel)
+    return () => window.removeEventListener('blur', hidePanel)
+  }, [pinned])
   const [pauseMenu, setPauseMenu] = useState(false)
   const [now, setNow] = useState(timestamp)
   const [draft, setDraft] = useState(() => scheduleDraft(defaults))
@@ -76,6 +98,7 @@ function App() {
     const timer = setInterval(() => setNow(timestamp()), 1000)
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (compact) return hidePanel()
         go('home')
         setPauseMenu(false)
       }
@@ -108,43 +131,74 @@ function App() {
     setPauseMenu(false)
   }
   return (
-    <main onClick={() => pauseMenu && setPauseMenu(false)}>
-      <header>
-        {page === 'home' ? (
-          <>
-            <img src={icon} width="29" height="29" alt="" />
-            <h1>Emberlight</h1>
-            <button
-              className="icon"
-              title="Preferences"
-              aria-label="Preferences"
-              onClick={() => go('settings')}
-            >
-              <Settings2 size={19} />
-            </button>
-            <Toggle
-              label="Enable filter"
-              enabled={s.enabled}
-              onClick={() => save({ type: 'toggle' })}
-            />
-          </>
-        ) : (
-          <>
-            <button
-              aria-label="Back"
-              className="icon"
-              onClick={() => go('home')}
-            >
-              <ArrowLeft size={20} />
-            </button>
-            <h1>{page === 'schedule' ? 'Daily schedule' : 'Preferences'}</h1>
-          </>
-        )}
-      </header>
+    <main
+      className={compact ? 'quick' : undefined}
+      onClick={() => pauseMenu && setPauseMenu(false)}
+    >
+      {!compact && (
+        <header>
+          {page === 'home' ? (
+            <>
+              <img src={icon} width="29" height="29" alt="" />
+              <h1>Emberlight</h1>
+              <button
+                className="icon"
+                aria-label="Quick controls"
+                title="Quick controls"
+                onClick={() =>
+                  desktop
+                    ? void invoke('quick_controls')
+                    : location.replace('/?panel#quick')
+                }
+              >
+                <PanelsTopLeft size={18} />
+              </button>
+              <button
+                className="icon"
+                title="Preferences"
+                aria-label="Preferences"
+                onClick={() => go('settings')}
+              >
+                <Settings2 size={19} />
+              </button>
+              <Toggle
+                label="Enable filter"
+                enabled={s.enabled}
+                onClick={() => save({ type: 'toggle' })}
+              />
+            </>
+          ) : (
+            <>
+              <button
+                aria-label="Back"
+                className="icon"
+                onClick={() => go('home')}
+              >
+                <ArrowLeft size={20} />
+              </button>
+              <h1>{page === 'schedule' ? 'Daily schedule' : 'Preferences'}</h1>
+            </>
+          )}
+        </header>
+      )}
       {warning && <aside role="alert">{warning}</aside>}
       {page === 'home' ? (
         <>
           <section className="landscape" aria-label="Filter status">
+            {compact && (
+              <>
+                <div
+                  className="grip"
+                  data-tauri-drag-region
+                  title="Drag to move"
+                />
+                <Toggle
+                  label="Enable filter"
+                  enabled={s.enabled}
+                  onClick={() => save({ type: 'toggle' })}
+                />
+              </>
+            )}
             <Landscape kelvin={s.kelvin} brightness={s.brightness} />
             <div className="summary">
               <div
@@ -212,60 +266,107 @@ function App() {
               />
             </label>
           </div>
-          <div className="bottom">
-            <button className="row" onClick={schedule}>
-              <Clock3 />
-              Daily schedule{' '}
-              <small>
-                {s.scheduled ? clock(s.start) + ' – ' + clock(s.end) : 'Off'}
-              </small>
-              <ChevronRight />
-            </button>
-            <div
-              className="pause"
-              onClick={(e) => e.stopPropagation()}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget))
-                  setPauseMenu(false)
-              }}
-            >
+          {compact ? (
+            <footer>
               <button
                 className="row"
                 disabled={!s.enabled || !!error}
-                aria-expanded={pauseMenu}
                 onClick={() =>
-                  paused ? save({ type: 'resume' }) : setPauseMenu(!pauseMenu)
+                  save(
+                    paused
+                      ? { type: 'resume' }
+                      : { type: 'pause', until: timestamp() + 900 },
+                  )
                 }
               >
                 {paused ? <Play /> : <Pause />}
-                {paused ? 'Resume filter' : 'Pause filter'}
-                {paused ? (
-                  <small>{status.remaining} min left</small>
-                ) : (
-                  <div className="spacer" />
-                )}
-                {!paused && <ChevronDown />}
+                {paused ? 'Resume' : 'Pause 15 min'}
               </button>
-              {pauseMenu && (
-                <div className="options">
-                  {[15, 30, 60, 120].map((m) => (
-                    <button
-                      key={m}
-                      onClick={() =>
-                        save({ type: 'pause', until: timestamp() + m * 60 })
-                      }
-                    >
-                      {m < 60
-                        ? m + ' minutes'
-                        : m === 60
-                          ? '1 hour'
-                          : '2 hours'}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <button
+                className="icon"
+                title={pinned ? 'Unpin' : 'Keep on top'}
+                aria-label="Pin widget"
+                aria-pressed={pinned}
+                onClick={() => pin((value) => !value)}
+              >
+                <Pin size={17} />
+              </button>
+              <button
+                className="icon"
+                title="Open Emberlight"
+                aria-label="Open Emberlight"
+                onClick={() => {
+                  if (desktop) void invoke('open_main')
+                  else location.replace('/')
+                }}
+              >
+                <ArrowUpRight size={20} />
+              </button>
+              <button
+                className="icon"
+                title="Hide controls"
+                aria-label="Hide controls"
+                onClick={hidePanel}
+              >
+                <X size={18} />
+              </button>
+            </footer>
+          ) : (
+            <div className="bottom">
+              <button className="row" onClick={schedule}>
+                <Clock3 />
+                Daily schedule{' '}
+                <small>
+                  {s.scheduled ? clock(s.start) + ' – ' + clock(s.end) : 'Off'}
+                </small>
+                <ChevronRight />
+              </button>
+              <div
+                className="pause"
+                onClick={(e) => e.stopPropagation()}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget))
+                    setPauseMenu(false)
+                }}
+              >
+                <button
+                  className="row"
+                  disabled={!s.enabled || !!error}
+                  aria-expanded={pauseMenu}
+                  onClick={() =>
+                    paused ? save({ type: 'resume' }) : setPauseMenu(!pauseMenu)
+                  }
+                >
+                  {paused ? <Play /> : <Pause />}
+                  {paused ? 'Resume filter' : 'Pause filter'}
+                  {paused ? (
+                    <small>{status.remaining} min left</small>
+                  ) : (
+                    <div className="spacer" />
+                  )}
+                  {!paused && <ChevronDown />}
+                </button>
+                {pauseMenu && (
+                  <div className="options">
+                    {[15, 30, 60, 120].map((m) => (
+                      <button
+                        key={m}
+                        onClick={() =>
+                          save({ type: 'pause', until: timestamp() + m * 60 })
+                        }
+                      >
+                        {m < 60
+                          ? m + ' minutes'
+                          : m === 60
+                            ? '1 hour'
+                            : '2 hours'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </>
       ) : page === 'schedule' ? (
         <form

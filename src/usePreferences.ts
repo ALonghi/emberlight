@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { listen } from '@tauri-apps/api/event'
 import { defaults, reduceSettings, type Settings, type Action } from './model'
 
@@ -26,10 +27,13 @@ export function usePreferences() {
     if (!desktop) return setPrefs({ ...defaults, enabled: true })
     // A tray action can arrive before the initial read or during a failed
     // save. Invalidate pending reads so they cannot rewind the controls.
-    const changes = listen<Settings>('preferences', ({ payload }) => {
-      revision.current++
-      setPrefs(payload)
-    })
+    const changes = getCurrentWindow().listen<Settings>(
+      'preferences',
+      ({ payload }) => {
+        revision.current++
+        setPrefs(payload)
+      },
+    )
     const errors = listen<string | null>('display-error', ({ payload }) =>
       setError(payload),
     )

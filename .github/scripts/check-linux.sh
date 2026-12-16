@@ -20,7 +20,18 @@ toggle
 sleep 2
 xrandr --verbose | grep -E 'Gamma:|Brightness:'
 xrandr --verbose | grep -Eq 'Brightness: 0\.85'
+# Open the panel, choose Night, then switch off in the main window.
+# The saved brightness proves the main window received the new preset.
+xdotool mousemove --window "$window" 289 32 click 1
+panel=$(timeout 12 xdotool search --sync --onlyvisible --name '^Emberlight Quick Controls$' | head -1)
+sleep 1
+xdotool mousemove --window "$panel" 305 126 click 1
+sleep 2
+xrandr --verbose | grep -Eq 'Brightness: 0\.60?'
+xdotool mousemove --window "$panel" 320 320 click 1
+sleep 1
 toggle
 sleep 2
+grep -Eq '"brightness": 60' "$XDG_CONFIG_HOME/io.github.alonghi.emberlight/preferences.json"
 [[ "$(xrandr --verbose | grep -E 'Gamma:|Brightness:')" == "$baseline" ]]
 echo "Filter applied and original display values restored for $1"

@@ -5,7 +5,11 @@ mod engine;
 use emberlight::filter::Settings;
 use engine::Engine;
 use std::{fs, path::PathBuf, sync::Mutex};
-use tauri::{menu::MenuBuilder, tray::TrayIconBuilder, AppHandle, Emitter, Manager};
+use tauri::{
+    menu::MenuBuilder,
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Emitter, Manager, PhysicalPosition,
+};
 use tauri_plugin_autostart::ManagerExt;
 
 struct State {
@@ -24,7 +28,24 @@ fn read_settings(state: tauri::State<State>) -> (Settings, Option<String>) {
 }
 
 #[tauri::command]
-fn update(settings: Settings, state: tauri::State<State>) -> Result<(), String> {
+fn update(
+    window: tauri::WebviewWindow,
+    settings: Settings,
+    state: tauri::State<State>,
+) -> Result<(), String> {
+    save(settings, &state)?;
+    // Echoing a delayed slider value to its sender would rewind a live drag.
+    let peer = if window.label() == "quick" {
+        "main"
+    } else {
+        "quick"
+    };
+    window
+        .emit_to(peer, "preferences", settings)
+        .map_err(|e| e.to_string())
+}
+
+fn save(settings: Settings, state: &State) -> Result<(), String> {
     settings.validate()?;
     let mut previous = state.settings.lock().unwrap();
     // Replace only complete files so a crash during a slider drag cannot
@@ -70,9 +91,64 @@ fn show(app: &AppHandle) {
     }
 }
 
+#[tauri::command]
+fn open_main(app: AppHandle) {
+    show(&app);
+}
+
+#[tauri::command]
+fn hide_panel(app: AppHandle) {
+    if let Some(panel) = app.get_webview_window("quick") {
+        let _ = panel.hide();
+    }
+}
+
+#[tauri::command]
+fn quick_controls(app: AppHandle) {
+    open_panel(&app, None);
+}
+
+fn open_panel(app: &AppHandle, click: Option<PhysicalPosition<f64>>) {
+    let Some(panel) = app.get_webview_window("quick") else {
+        return;
+    };
+    // Leave a visible widget wherever its owner dragged it.
+    if !panel.is_visible().unwrap_or(false) {
+        if let Some((point, monitor)) = click.and_then(|p| {
+            panel
+                .monitor_from_point(p.x, p.y)
+                .ok()
+                .flatten()
+                .map(|m| (p, m))
+        }) {
+            let area = monitor.work_area();
+            let (x, y) = emberlight::panel::placement(
+                (point.x as i32, point.y as i32),
+                (area.position.x, area.position.y),
+                (area.size.width, area.size.height),
+                monitor.scale_factor(),
+            );
+            let _ = panel.set_position(PhysicalPosition::new(x, y));
+        } else {
+            let _ = panel.center();
+        }
+    }
+    let _ = panel.show();
+    let _ = panel.set_focus();
+}
+
+fn launch(app: &AppHandle, args: &[String]) {
+    if args.iter().any(|arg| arg == "--quick") {
+        open_panel(app, None);
+    } else if !args.iter().any(|arg| arg == "--hidden") {
+        show(app);
+    }
+}
+
 fn tray_action(app: &AppHandle, id: &str) {
     let (mut settings, _) = read_settings(app.state());
     match id {
+        "quick" => return open_panel(app, None),
         "show" => return show(app),
         "quit" => return app.exit(0),
         "toggle" => {
@@ -89,7 +165,7 @@ fn tray_action(app: &AppHandle, id: &str) {
         }
         _ => return,
     }
-    match update(settings, app.state()) {
+    match save(settings, &app.state()) {
         Ok(()) => {
             let _ = app.emit("preferences", settings);
         }
@@ -102,13 +178,18 @@ fn tray_action(app: &AppHandle, id: &str) {
 
 fn main() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            launch(app, &args)
+        }))
         .plugin(
             tauri_plugin_autostart::Builder::new()
                 .arg("--hidden")
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
+            quick_controls,
+            hide_panel,
+            open_main,
             read_settings,
             update,
             autostart,
@@ -130,6 +211,7 @@ fn main() {
                 worker: Mutex::default(),
             });
             let menu = MenuBuilder::new(app)
+                .text("quick", "Quick controls")
                 .text("show", "Open Emberlight")
                 .separator()
                 .text("toggle", "Toggle filter")
@@ -141,6 +223,18 @@ fn main() {
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Emberlight")
                 .menu(&menu)
+                .show_menu_on_left_click(cfg!(target_os = "linux"))
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        position,
+                        ..
+                    } = event
+                    {
+                        open_panel(tray.app_handle(), Some(position));
+                    }
+                })
                 .on_menu_event(|app, event| tray_action(app, event.id.as_ref()))
                 .build(app)?;
             #[cfg(target_os = "macos")]
@@ -152,9 +246,7 @@ fn main() {
                 let _ = handle.emit("display-error", error);
             });
             *app.state::<State>().worker.lock().unwrap() = Some(worker);
-            if !std::env::args().any(|arg| arg == "--hidden") {
-                show(app.handle());
-            }
+            launch(app.handle(), &std::env::args().collect::<Vec<_>>());
             Ok(())
         })
         .on_window_event(|window, event| {

@@ -421,3 +421,73 @@ form > p {
   margin: 15px 5px 20px;
   min-height: 42px;
 }
+
+.quick {
+  padding: 0 14px;
+  font-size: 13px;
+}
+.quick .landscape {
+  height: 86px;
+  margin: 0 -14px;
+  border-radius: 0;
+}
+.quick .summary {
+  top: 19px;
+  left: 17px;
+  pointer-events: none;
+}
+.quick h2 {
+  font-size: 27px;
+  letter-spacing: -0.7px;
+}
+.quick .toggle {
+  position: absolute;
+  right: 16px;
+  top: 31px;
+  z-index: 2;
+  box-shadow: 0 1px 6px #160b1640;
+}
+.grip {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  z-index: 1;
+}
+.quick .presets {
+  margin-top: 10px;
+}
+.quick .presets button {
+  height: 56px;
+  gap: 4px;
+}
+.quick .controls {
+  margin: 14px 3px;
+  gap: 14px;
+}
+.quick label span {
+  line-height: 18px;
+}
+.quick input[type='range'] {
+  margin-top: 6px;
+}
+.quick footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 58px;
+  border-top: 1px solid #ffffff12;
+}
+.quick footer .row {
+  margin-right: auto;
+  width: auto;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 8px;
+}
+.quick footer .row svg {
+  width: 15px;
+}
+.quick .icon[aria-pressed='true'] {
+  color: var(--accent);
+  background: #392b26;
+}

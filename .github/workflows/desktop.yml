@@ -55,6 +55,10 @@ jobs:
         run: npm run tauri -- build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
         env:
           NO_STRIP: 'true'
+      - name: Verify packaged Mac app and check startup
+        if: runner.os == 'macOS'
+        shell: bash
+        run: bash .github/scripts/check-mac.sh src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: Emberlight-${{ matrix.target }}
